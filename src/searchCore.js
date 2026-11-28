@@ -1,7 +1,8 @@
 // @ts-check
 /** Recherche d'un astre, sans DOM : filtrage insensible aux accents et à la casse, tri par pertinence. Testé sous Node. */
 
-/** @typedef {{o:any,t:string,s:string}} Entry  t : nom affiché, s : sous-titre (type, constellation…)
+/** @typedef {{o:any,t:string,s:string,a?:string}} Entry
+ *   t : nom affiché, s : sous-titre (type, constellation…), a : autre nom (« ISS »)
  * @typedef {Entry & {alt:number}} Result */
 
 /** Texte sans accents, en minuscules. @param {unknown} s */
@@ -13,8 +14,8 @@ export const MAX_RESULTS = 80;
 /** Pertinence d'une entrée pour une requête normalisée (0 = nom exact, 1 = début du nom, 2 = dans le nom, 3 = dans le sous-titre).
  * @param {Entry} x @param {string} nq */
 export function score(x, nq) {
-  const t = norm(x.t);
-  return t === nq ? 0 : t.startsWith(nq) ? 1 : t.includes(nq) ? 2 : 3;
+  const rank = s => (s === nq ? 0 : s.startsWith(nq) ? 1 : s.includes(nq) ? 2 : 3);
+  return Math.min(rank(norm(x.t)), x.a ? rank(norm(x.a)) : 3);
 }
 
 /** Sans requête, on ne propose que l'essentiel : Soleil, Lune, planètes, stations, étoiles très brillantes, grandes constellations.
@@ -37,7 +38,7 @@ export function searchSky(entries, q, altOf) {
   let r = entries;
   if (nq) {
     r = r
-      .filter(x => norm(x.t).includes(nq) || norm(x.s).includes(nq))
+      .filter(x => norm(x.t).includes(nq) || norm(x.s).includes(nq) || (!!x.a && norm(x.a).includes(nq)))
       .map(x => ({ x, k: score(x, nq) }))
       .sort((a, b) => a.k - b.k)
       .map(e => e.x);

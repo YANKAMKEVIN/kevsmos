@@ -84,3 +84,17 @@ test("les stations s'ajoutent à la recherche quand leurs orbites arrivent", () 
   assert.equal(searchSky(entries.concat(st), 'station', () => 20)[0].t, 'Station spatiale internationale');
   assert.ok(searchSky(entries.concat(st), '', () => 20).some(e => e.o.type === 'sat'));
 });
+
+test('autre nom : « iss » et « tiangong » trouvent les stations en premier (et plus Meissa)', () => {
+  const iss = { o: { type: 'sat' }, t: 'Station spatiale internationale', s: 'Station spatiale', a: 'ISS' };
+  const css = { o: { type: 'sat' }, t: 'Station Tiangong', s: 'Station spatiale', a: 'Tiangong' };
+  const all = entries.concat(iss, css);
+  assert.equal(searchSky(all, 'iss', () => 10)[0].t, 'Station spatiale internationale');
+  assert.equal(searchSky(all, 'ISS', () => 10)[0].a, 'ISS');
+  assert.equal(searchSky(all, 'tiangong', () => 10)[0].t, 'Station Tiangong');
+  assert.ok(
+    searchSky(all, 'iss', () => 10).some(e => e.t === 'Meissa'),
+    'Meissa reste trouvée, après',
+  );
+  assert.equal(score(iss, 'iss'), 0);
+});

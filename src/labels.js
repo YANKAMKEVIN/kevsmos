@@ -16,7 +16,8 @@ function addLabel(text, cls, getWorld, obj) {
   el.className = 'lb ' + cls;
   el.textContent = text;
   labelsEl.appendChild(el);
-  const L = { el, cls, getWorld, obj, on: true };
+  // cls : type d'étiquette (« card », « star »…) ; les classes en plus (« n » pour le nord) ne servent qu'au style
+  const L = { el, cls: cls.split(' ')[0], getWorld, obj, on: true };
   LBL.push(L);
   return L;
 }

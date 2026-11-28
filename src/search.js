@@ -24,7 +24,9 @@ export function resultHtml(x, i) {
 }
 export function renderSearch(q) {
   const r = searchSky(
-    etat.SEARCH.concat(etat.sats.filter(s => s.main).map(s => ({ o: s, t: s.fr, s: 'Station spatiale' }))),
+    etat.SEARCH.concat(
+      etat.sats.filter(s => s.main).map(s => ({ o: s, t: s.fr, s: 'Station spatiale', a: s.short })),
+    ),
     q,
     o => altAz(objWorld(o)).alt,
   );
