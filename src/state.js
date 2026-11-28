@@ -4,11 +4,11 @@ import { prefs } from './save.js';
 import { A, V3 } from './util.js';
 import { defaultPlace } from './places.js';
 
-const place0=prefs.place||defaultPlace();
+const place0 = prefs.place || defaultPlace();
 
 export const etat = {
   place: place0,
-  obs: new A.Observer(place0.lat,place0.lon,50),
+  obs: new A.Observer(place0.lat, place0.lon, 50),
   /** catalogue data/sky.json @type {any} */ DATA: undefined,
   /** étoiles nommées ou brillantes @type {any[]} */ starObjs: [],
   /** @type {Record<string, any>} */ consById: {},
@@ -21,7 +21,7 @@ export const etat = {
   playing: false,
   lastBodyT: 0,
   ready: false,
-  sunWorld: new V3(0,-1,0),
+  sunWorld: new V3(0, -1, 0),
   lastBodyReal: 0,
   /** 'touch' ou 'compass' */ mode: 'touch',
   yaw: 180,
@@ -44,4 +44,3 @@ export const etat = {
   lastT: performance.now(),
   hudT: 0,
 };
-

@@ -6,12 +6,33 @@
  */
 
 export const ART_FILES = /** @type {const} */ ([
-  'titre', 'soleil', 'lune', 'mercure', 'venus', 'mars', 'jupiter', 'saturne', 'uranus', 'neptune',
-  'iss', 'etoile', 'nebuleuse',
+  'titre',
+  'soleil',
+  'lune',
+  'mercure',
+  'venus',
+  'mars',
+  'jupiter',
+  'saturne',
+  'uranus',
+  'neptune',
+  'iss',
+  'etoile',
+  'nebuleuse',
 ]);
 
 /** @type {Record<string, string>} visuel de chaque astre du système solaire */
-const BODY_ART = { Sun: 'soleil', Moon: 'lune', Mercury: 'mercure', Venus: 'venus', Mars: 'mars', Jupiter: 'jupiter', Saturn: 'saturne', Uranus: 'uranus', Neptune: 'neptune' };
+const BODY_ART = {
+  Sun: 'soleil',
+  Moon: 'lune',
+  Mercury: 'mercure',
+  Venus: 'venus',
+  Mars: 'mars',
+  Jupiter: 'jupiter',
+  Saturn: 'saturne',
+  Uranus: 'uranus',
+  Neptune: 'neptune',
+};
 
 /**
  * Nom du visuel à montrer sur la fiche d'un objet, ou null.
@@ -36,17 +57,20 @@ const loaded = new Map();
  * @returns {Promise<number>} nombre d'images prêtes
  */
 export function loadArt(maxMs = 4000) {
-  const all = ART_FILES.map(name => new Promise(res => {
-    const im = new Image();
-    im.decoding = 'async';
-    im.onload = () => { loaded.set(name, im); res(true); };
-    im.onerror = () => res(false);
-    im.src = `art/${name}.webp`;
-  }));
-  return Promise.race([
-    Promise.all(all),
-    new Promise(res => setTimeout(res, maxMs)),
-  ]).then(() => loaded.size);
+  const all = ART_FILES.map(
+    name =>
+      new Promise(res => {
+        const im = new Image();
+        im.decoding = 'async';
+        im.onload = () => {
+          loaded.set(name, im);
+          res(true);
+        };
+        im.onerror = () => res(false);
+        im.src = `art/${name}.webp`;
+      }),
+  );
+  return Promise.race([Promise.all(all), new Promise(res => setTimeout(res, maxMs))]).then(() => loaded.size);
 }
 
 /**
@@ -54,4 +78,6 @@ export function loadArt(maxMs = 4000) {
  * @param {string} name
  * @returns {HTMLImageElement|null}
  */
-export function art(name) { return loaded.get(name) || null; }
+export function art(name) {
+  return loaded.get(name) || null;
+}
