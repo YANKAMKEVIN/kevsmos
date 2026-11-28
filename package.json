@@ -1,14 +1,14 @@
 {
   "name": "kevsmos",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "type": "module",
   "scripts": {
     "start": "node tools/serve.mjs",
     "test": "npm run types && npm run format:check && npm run unit && npm run smoke && npm run partie && npm run capteurs && npm run horsligne",
     "types": "tsc -p .",
-    "format": "prettier --write \"src/**/*.js\" \"tests/**/*.mjs\" \"tools/*.mjs\" style.css",
-    "format:check": "prettier --check \"src/**/*.js\" \"tests/**/*.mjs\" \"tools/*.mjs\" style.css",
+    "format": "prettier --write \"src/**/*.js\" \"tests/**/*.mjs\" \"tools/*.mjs\" sw.js style.css",
+    "format:check": "prettier --check \"src/**/*.js\" \"tests/**/*.mjs\" \"tools/*.mjs\" sw.js style.css",
     "vendor": "node tools/vendor.mjs",
     "unit": "node --test \"tests/unit/*.test.mjs\"",
     "smoke": "node tests/smoke.mjs",

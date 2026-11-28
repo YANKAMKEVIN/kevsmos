@@ -27,6 +27,7 @@ import { describe } from './catalog.js';
 import { syncSlider, updClock } from './timebar.js';
 import { loadSats } from './sats.js';
 import { loadArt } from './art.js';
+import { registerOffline } from './pwa.js';
 import { drawGuide, drawLabels, hud, screenOf } from './labels.js';
 import { IDLE_MS, IDLE_MS_REDUCED, Signature, needsRender, perf } from './loop.js';
 
@@ -216,4 +217,8 @@ Object.assign(window, {
 // visuels peints (accueil, astres) : les fiches les montrent dès qu'ils sont là
 loadArt().then(n => {
   /** @type {any} */ (window).__ks.art = n;
+});
+// hors ligne : le service worker garde l'appli en cache pour la prochaine visite sans réseau
+registerOffline().then(ok => {
+  /** @type {any} */ (window).__ks.offline = ok;
 });

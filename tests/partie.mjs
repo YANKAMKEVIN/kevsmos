@@ -5,73 +5,12 @@
 // Puis au doigt sur iPhone SE.
 // Lancer : npm run partie
 import { chromium, devices } from 'playwright';
-import { spawn } from 'node:child_process';
-import { createServer, connect } from 'node:net';
-import { mkdirSync } from 'node:fs';
+import { startServer, checker, openPage, sleep, KEY, capture } from './e2e-outils.mjs';
 
-const PORT = await new Promise(res => {
-  const s = createServer().listen(0, '127.0.0.1', () => {
-    const p = s.address().port;
-    s.close(() => res(p));
-  });
-});
-const URL = `http://127.0.0.1:${PORT}/index.html`;
-const OUT = process.env.SMOKE_SHOTS || 'test-results';
-const KEY = 'kevsmos.sauvegarde';
-const WHEN = new Date('2026-11-27T21:00:00Z');
-const ISS_TLE = `ISS (ZARYA)
-1 25544U 98067A   26330.50000000  .00016717  00000+0  30172-3 0  9993
-2 25544  51.6400 208.9163 0006317  69.9862 290.1958 15.50000000400000
-`;
-mkdirSync(OUT, { recursive: true });
-const server = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1'], {
-  stdio: 'ignore',
-});
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-for (let i = 0; i < 100; i++) {
-  const ok = await new Promise(res => {
-    const c = connect(PORT, '127.0.0.1', () => {
-      c.end();
-      res(true);
-    });
-    c.on('error', () => res(false));
-  });
-  if (ok) break;
-  await sleep(100);
-}
-const fails = [];
-const check = (ok, msg) => {
-  console.log(`${ok ? 'OK   ' : 'ÉCHEC'} ${msg}`);
-  if (!ok) fails.push(msg);
-};
-
+const { url: URL, stop } = await startServer();
+const { check, fails } = checker();
 /** Nouvelle page à la date fixe, orbites servies localement, polices coupées (hors ligne). */
-/** Capture pour l'archive de la CI : une capture lente (WebGL logiciel) est signalée, elle ne fait pas échouer la partie. */
-async function capture(pg, name) {
-  try {
-    await pg.screenshot({ path: `${OUT}/${name}.png`, timeout: 60000 });
-  } catch (e) {
-    console.log(`NOTE  capture ${name} ignorée (${String(e.message || e).split('\n')[0]})`);
-  }
-}
-
-async function open(ctx) {
-  const page = await ctx.newPage();
-  await page.clock.setFixedTime(WHEN);
-  await page.route(/celestrak\.org/, r =>
-    r.fulfill({ status: 200, contentType: 'text/plain', body: ISS_TLE }),
-  );
-  await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
-  page.errors = [];
-  page.on('pageerror', e => page.errors.push(String(e)));
-  page.on('console', m => {
-    if (m.type() === 'error' && !/fonts\.|ERR_FAILED|ERR_TUNNEL/.test(m.text() + (m.location()?.url || '')))
-      page.errors.push(m.text());
-  });
-  await page.goto(URL);
-  await page.waitForFunction(() => window.__ks && __ks.etat.ready, null, { timeout: 30000 });
-  return page;
-}
+const open = ctx => openPage(ctx, URL);
 const cam = page => page.evaluate(() => ({ yaw: __ks.etat.yaw, pitch: __ks.etat.pitch, fov: __ks.etat.fov }));
 const saved = page => page.evaluate(k => JSON.parse(localStorage.getItem(k) || 'null'), KEY);
 const angle = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
@@ -313,7 +252,7 @@ try {
   await tctx.close();
 } finally {
   await browser.close();
-  server.kill();
+  stop();
 }
 if (fails.length) {
   console.error(`\n${fails.length} échec(s)`);

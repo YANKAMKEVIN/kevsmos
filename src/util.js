@@ -3,7 +3,7 @@
 import { Vector3 } from 'three';
 
 /** Version de l'appli, affichée sur l'accueil. */
-export const VERSION = '1.2.0';
+export const VERSION = '1.3.0';
 /** @type {(s:string)=>any} */
 export const $ = s => document.querySelector(s),
   A = Astronomy,
