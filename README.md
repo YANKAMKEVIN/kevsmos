@@ -17,9 +17,14 @@ Un planétarium de poche, en français, dans le navigateur. Le ciel est calculé
 
 Les modules JavaScript ne s'ouvrent pas en `file://` : lancez `npm start` puis ouvrez http://localhost:8000 (ou jouez en ligne sur GitHub Pages).
 
+## Sans réseau
+
+Kevsmos s'installe comme une appli (« Ajouter à l'écran d'accueil ») et marche ensuite sans réseau, sous un ciel de campagne : après une première visite, tous ses fichiers sont gardés par le service worker (`sw.js`). En ligne, il prend toujours la dernière version ; sans réseau, ou si le réseau tarde plus de 3 secondes, il sert la copie gardée. Les orbites des satellites restent valables 6 heures ; au-delà, sans réseau, les stations n'apparaissent plus. Hors ligne, les polices du système remplacent celles de Google Fonts.
+
 ## Technique
 
-- Modules ES sans étape de construction, dans `src/`. three.js (WebGL), Astronomy Engine et satellite.js sont dans `lib/`.
+- Modules ES sans étape de construction, dans `src/` (fichiers de moins de 400 lignes, mis en forme par Prettier : `npm run format`). Les shaders GLSL sont dans `src/shaders/`.
+- three.js est une dépendance npm (version épinglée dans `package.json`) importée comme module : `import { Vector3 } from 'three'`. La carte d'imports de `index.html` la fait pointer vers `lib/three.module.min.js`, copie du paquet faite par `npm run vendor` (un test vérifie qu'elle est identique). GitHub Pages sert donc le dépôt tel quel, sans construction. Astronomy Engine et satellite.js restent des scripts classiques dans `lib/`.
 - `src/astro.js`, `src/catalog.js`, `src/searchCore.js`, `src/places.js` et `src/loop.js` : calculs du ciel, catalogue, recherche, lieux et rythme du rendu, sans DOM ni WebGL, testés sous Node. `src/scene.js` : rendu WebGL ; `src/labels.js`, `src/controls.js`, `src/pick.js`, `src/search.js`, `src/panels.js`, `src/timebar.js`, `src/sats.js` : interface.
 - Typage `// @ts-check` et JSDoc, vérifié par `npm run types` (TypeScript strict).
 
@@ -29,7 +34,7 @@ Les modules JavaScript ne s'ouvrent pas en `file://` : lancez `npm start` puis o
 - Rendu à la demande : pleine cadence quand la caméra, le temps ou la boussole bougent ; sinon 10 images par seconde (le scintillement des étoiles), ou une par seconde si le système demande moins d'animations.
 - Onglet caché : la boucle s'arrête complètement et repart au retour.
 - Aucune allocation par image dans la boucle (vecteurs réutilisés) ; boussole et inertie au même rythme quelle que soit la cadence.
-- Poids au démarrage : three.js r159 (650 Ko, ~165 Ko compressé par GitHub Pages), Astronomy Engine (114 Ko), satellite.js (22 Ko), catalogue (220 Ko, préchargé en parallèle). Un test garde ces poids sous surveillance. Passer à la version module de three.js demanderait une étape de construction : écarté pour garder le déploiement GitHub Pages sans construction.
+- Poids au démarrage : three.js r159 en module (653 Ko, ~165 Ko compressé par GitHub Pages), Astronomy Engine (114 Ko), satellite.js (22 Ko), catalogue (220 Ko, préchargé en parallèle). Un test garde ces poids sous surveillance.
 - Sans WebGL, l'accueil le dit clairement au lieu d'afficher une page vide.
 
 ## Visuels
@@ -48,12 +53,15 @@ Le lieu et les calques sont gardés dans `localStorage`, clé `kevsmos.sauvegard
 npm install
 npx playwright install chromium   # une fois
 npm run types    # typage
+npm run format:check  # mise en forme (refuse le code compacté)
 npm run unit     # positions comparées aux références (Meeus, Hipparcos, saisons et lunes 2026), lever et coucher,
-                 # coordonnées, satellites (TLE figés), recherche, lieux, fiches, sauvegarde, rythme du rendu
+                 # coordonnées, satellites (TLE figés), recherche, lieux, fiches, sauvegarde, rythme du rendu,
+                 # structure du code, service worker (faux cache), interface sous faux DOM (happy-dom)
 npm run smoke    # fumée sur ordinateur, iPhone SE et Pixel 7
 npm run partie   # parcours complet à une date fixe : recherche, visée, toucher une planète, lieu, calques, temps, rechargement, iPhone SE
 npm run capteurs # Pixel 7 au doigt sans boussole et position refusée, position acceptée, boussole simulée ou refusée,
                  # ciel réellement dessiné, rendu à la demande, onglet caché, navigateur sans WebGL
+npm run horsligne # appli installée puis réseau coupé et serveur arrêté (ordinateur et Pixel 7)
 npm test         # tout
 ```
 

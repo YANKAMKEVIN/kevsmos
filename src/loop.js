@@ -28,15 +28,29 @@ export function needsRender(changed, now, lastRender, idleMs) {
 /** Empreinte de ce qui change l'image (caméra, temps simulé, lieu, calques, fenêtre…), comparée d'une image à l'autre. */
 export class Signature {
   /** @param {number} n nombre de valeurs */
-  constructor(n) { this.cur = new Float64Array(n); this.prev = new Float64Array(n).fill(NaN); this.i = 0; }
+  constructor(n) {
+    this.cur = new Float64Array(n);
+    this.prev = new Float64Array(n).fill(NaN);
+    this.i = 0;
+  }
   /** Commence une nouvelle empreinte. */
-  begin() { this.i = 0; return this; }
+  begin() {
+    this.i = 0;
+    return this;
+  }
   /** @param {number} v */
-  push(v) { this.cur[this.i++] = v; return this; }
+  push(v) {
+    this.cur[this.i++] = v;
+    return this;
+  }
   /** Vrai si l'empreinte a changé depuis le dernier appel (tolérance eps) ; garde la nouvelle. */
   changed(eps = 1e-7) {
     let diff = false;
-    for (let k = 0; k < this.i; k++) if (!(Math.abs(this.cur[k] - this.prev[k]) <= eps)) { diff = true; break; }
+    for (let k = 0; k < this.i; k++)
+      if (!(Math.abs(this.cur[k] - this.prev[k]) <= eps)) {
+        diff = true;
+        break;
+      }
     if (diff) this.prev.set(this.cur);
     return diff;
   }

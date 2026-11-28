@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   unit:
-    name: Types et tests unitaires (positions de référence, lever et coucher, satellites, recherche, sauvegarde, rendu)
+    name: Types, mise en forme et tests unitaires (positions de référence, satellites, sauvegarde, interface, hors ligne)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -25,10 +25,11 @@ jobs:
           node-version: 22
       - run: npm install --no-audit --no-fund
       - run: npm run types
+      - run: npm run format:check
       - run: npm run unit
 
   navigateur:
-    name: Fumée, parcours complet, capteurs et mobile (Chromium, WebGL logiciel)
+    name: Fumée, parcours complet, capteurs, mobile et hors ligne (Chromium, WebGL logiciel)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -41,6 +42,7 @@ jobs:
       - run: npm run smoke
       - run: npm run partie
       - run: npm run capteurs
+      - run: npm run horsligne
       - name: Captures
         if: always()
         uses: actions/upload-artifact@v4

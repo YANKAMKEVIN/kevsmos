@@ -1,11 +1,11 @@
-// Outils communs : on charge les mêmes bibliothèques que la page (three.js, Astronomy Engine, satellite.js, textes),
+// Outils communs : on charge les mêmes bibliothèques que la page (Astronomy Engine, satellite.js, textes),
 // puis les vrais modules de calcul (src/astro.js, src/catalog.js), sans navigateur ni WebGL.
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const root = new URL('../../', import.meta.url);
 globalThis.window = globalThis;
-for (const f of ['lib/three.min.js', 'lib/astronomy.browser.min.js', 'lib/satellite.min.js', 'data/histoires.js'])
+for (const f of ['lib/astronomy.browser.min.js', 'lib/satellite.min.js', 'data/histoires.js'])
   vm.runInThisContext(readFileSync(new URL(f, root), 'utf8'), { filename: f });
 
 export const { etat } = await import('../../src/state.js');
@@ -17,9 +17,11 @@ catalog.parseCatalog();
 
 /** Se place quelque part, à une date, et calcule le ciel. */
 export function skyAt(lat, lon, date, name = 'test') {
-  etat.place = { name, lat, lon }; etat.obs = new Astronomy.Observer(lat, lon, 50);
+  etat.place = { name, lat, lon };
+  etat.obs = new Astronomy.Observer(lat, lon, 50);
   etat.offset = date.getTime() - Date.now();
-  const t = astro.orient(date); astro.computeBodies(t);
+  const t = astro.orient(date);
+  astro.computeBodies(t);
   return t;
 }
 export const body = id => astro.BODIES.find(b => b.id === id);
@@ -30,8 +32,14 @@ export const altAzOf = o => astro.altAz(astro.wv(o.eq).clone());
 export function memStore(init = {}) {
   const m = new Map(Object.entries(init));
   return {
-    getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k),
-    key: i => [...m.keys()][i] ?? null, get length() { return m.size; }, m,
+    getItem: k => (m.has(k) ? m.get(k) : null),
+    setItem: (k, v) => m.set(k, String(v)),
+    removeItem: k => m.delete(k),
+    key: i => [...m.keys()][i] ?? null,
+    get length() {
+      return m.size;
+    },
+    m,
   };
 }
 // TLE de l'ISS (format CelesTrak, trois lignes)
