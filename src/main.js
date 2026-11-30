@@ -187,7 +187,9 @@ function endIntro() {
   for (const id of ['#top', '#side', '#bottom', '#sheet']) $(id).inert = false;
   setTimeout(() => {
     const m = BODIES[1];
-    if (m.alt > 5) {
+    // pas d'invitation si l'on a déjà ouvert une fiche, un panneau ou reçu un message : elle les recouvrait
+    const busy = etat.sel || document.querySelector('.panel.open, #toast.show');
+    if (m.alt > 5 && !busy) {
       toast('La Lune est levée. Touche-la !');
     }
   }, 900);
