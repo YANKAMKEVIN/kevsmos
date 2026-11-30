@@ -40,6 +40,17 @@ export function renderSearch(q) {
     closeAll();
     select(x.o);
     aimAt(x.o, true);
+    // au clavier, le focus passe dans la fiche (Échap la ferme, Tab mène à « Viser »)
+    $('#x').focus();
   };
 }
 $('#q').oninput = e => renderSearch(e.target.value);
+// Entrée dans le champ : ouvre le premier résultat
+$('#q').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const first = /** @type {HTMLElement|null} */ (document.querySelector('#results .it'));
+  if (first) {
+    e.preventDefault();
+    first.click();
+  }
+});

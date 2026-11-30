@@ -7,29 +7,47 @@ import { setPlace } from './pick.js';
 import { etat } from './state.js';
 import { setMode, startCompass } from './controls.js';
 import { renderSearch } from './search.js';
+import { focusables, rememberOpener, restoreFocus } from './focus.js';
 
 /* ---------- Panneaux ---------- */
+/** Panneau ouvert, ou null. @returns {HTMLElement|null} */
+export const openPanel = () => document.querySelector('.panel.open');
+/** Ferme les panneaux ; le focus revient sur le bouton qui avait ouvert le panneau. */
 export function closeAll() {
+  const was = openPanel();
   document.querySelectorAll('.panel').forEach(p => p.classList.remove('open'));
+  if (
+    was &&
+    (!document.activeElement ||
+      document.activeElement === document.body ||
+      was.contains(document.activeElement))
+  )
+    restoreFocus();
+}
+/** Ouvre un panneau : le message éphémère s'efface (il cachait le champ), le focus entre dans le panneau. */
+function showPanel(id, focusSel) {
+  rememberOpener();
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('open'));
+  $('#toast').classList.remove('show');
+  const p = $(id);
+  p.classList.add('open');
+  setTimeout(() => {
+    const t = focusSel ? p.querySelector(focusSel) : focusables(p).find(e => !e.classList.contains('close'));
+    (t || p.querySelector('.close'))?.focus();
+  }, 50);
 }
 document.querySelectorAll('.panel .close').forEach(b => {
   /** @type {HTMLElement} */ (b).onclick = closeAll;
 });
 $('#bSearch').onclick = () => {
-  closeAll();
   renderSearch($('#q').value);
-  $('#pSearch').classList.add('open');
-  setTimeout(() => $('#q').focus(), 50);
+  showPanel('#pSearch', '#q');
 };
 $('#where').onclick = () => {
-  closeAll();
   renderCities('');
-  $('#pPlace').classList.add('open');
+  showPanel('#pPlace');
 };
-$('#bLayers').onclick = () => {
-  closeAll();
-  $('#pLayers').classList.add('open');
-};
+$('#bLayers').onclick = () => showPanel('#pLayers');
 $('#bCompass').onclick = async () => {
   if (etat.mode === 'compass') {
     setMode('touch');

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "node tools/serve.mjs",
-    "test": "npm run types && npm run format:check && npm run unit && npm run smoke && npm run partie && npm run capteurs && npm run horsligne",
+    "test": "npm run types && npm run format:check && npm run unit && npm run smoke && npm run partie && npm run capteurs && npm run clavier && npm run horsligne",
     "types": "tsc -p .",
     "format": "prettier --write \"src/**/*.js\" \"tests/**/*.mjs\" \"tools/*.mjs\" sw.js style.css",
     "format:check": "prettier --check \"src/**/*.js\" \"tests/**/*.mjs\" \"tools/*.mjs\" sw.js style.css",
@@ -14,6 +14,7 @@
     "smoke": "node tests/smoke.mjs",
     "partie": "node tests/partie.mjs",
     "capteurs": "node tests/capteurs.mjs",
+    "clavier": "node tests/clavier.mjs",
     "horsligne": "node tests/horsligne.mjs"
   },
   "devDependencies": {

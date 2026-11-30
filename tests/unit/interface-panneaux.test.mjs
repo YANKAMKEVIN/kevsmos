@@ -1,4 +1,4 @@
-// Interface sous faux DOM (happy-dom) : panneaux de recherche, de lieu et de calques, Échap, fiche d'un astre.
+// Interface sous faux DOM (happy-dom) : panneaux de recherche, de lieu et de calques, Échap, Entrée, fiche d'un astre.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { bootDom, click, type, key, tick } from './dom.mjs';
@@ -74,6 +74,36 @@ test('Échap ferme le panneau, même quand le champ de recherche a le focus', ()
   assert.ok(isOpen('#pSearch'));
   key('Escape', $('#q'));
   assert.ok(!isOpen('#pSearch'));
+});
+
+test('Entrée dans le champ de recherche ouvre le premier résultat', () => {
+  click($('#bSearch'));
+  type($('#q'), 'saturne');
+  key('Enter', $('#q'));
+  assert.ok(!isOpen('#pSearch'), 'panneau fermé');
+  assert.ok(isOpen('#sheet'));
+  assert.equal(etat.sel.id, 'Saturn');
+  type($('#q'), 'zzzzqx');
+  key('Enter', $('#q'));
+  assert.equal(etat.sel.id, 'Saturn', 'rien trouvé : Entrée ne fait rien');
+});
+
+test('Échap ferme la fiche quand aucun panneau n’est ouvert ; un panneau ouvert passe d’abord', () => {
+  assert.ok(isOpen('#sheet'));
+  click($('#bLayers'));
+  key('Escape');
+  assert.ok(!isOpen('#pLayers') && isOpen('#sheet'), 'premier Échap : le panneau seulement');
+  key('Escape');
+  assert.ok(!isOpen('#sheet'), 'second Échap : la fiche');
+  assert.equal(etat.sel, null);
+});
+
+test('ouvrir un panneau efface le message éphémère (il cachait le champ)', () => {
+  ui.util.toast('Un message');
+  assert.ok($('#toast').classList.contains('show'));
+  click($('#bSearch'));
+  assert.ok(!$('#toast').classList.contains('show'));
+  key('Escape');
 });
 
 test('un seul panneau ouvert à la fois ; le bouton fermer de chaque panneau marche', () => {

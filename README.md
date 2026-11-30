@@ -10,6 +10,7 @@ Un planétarium de poche, en français, dans le navigateur. Le ciel est calculé
 - **Toucher un astre** ouvre sa fiche : son histoire (mythologie et faits astronomiques), sa hauteur et sa direction, son éclat, sa distance, ses heures de lever et de coucher. La Lune donne sa phase et la prochaine pleine lune.
 - **Chercher** : Lune, planètes, étoiles nommées, 88 constellations, objets de Messier, ISS et Tiangong. « Viser » tourne la caméra vers l'astre, ou une flèche guide si on est en mode boussole.
 - **Voyager dans le temps** : de 12 heures en arrière à 12 heures en avant, en accéléré.
+- **Au clavier** : Tab parcourt les boutons, Entrée dans la recherche ouvre le premier résultat, Échap ferme le panneau puis la fiche ; le focus reste dans un panneau ouvert et revient ensuite sur le bouton qui l'a ouvert.
 - **Lieu** : ta position, ou une ville de la liste (Douala, Yaoundé, Paris, Montréal, Dakar…). Par défaut, la ville de ton fuseau horaire.
 - **Calques** : tracés des constellations, noms, Voie lactée, sol opaque, satellites.
 
@@ -61,6 +62,8 @@ npm run smoke    # fumée sur ordinateur, iPhone SE et Pixel 7
 npm run partie   # parcours complet à une date fixe : recherche, visée, toucher une planète, lieu, calques, temps, rechargement, iPhone SE
 npm run capteurs # Pixel 7 au doigt sans boussole et position refusée, position acceptée, boussole simulée ou refusée,
                  # ciel réellement dessiné, rendu à la demande, onglet caché, navigateur sans WebGL
+npm run clavier  # clavier seul (accueil, recherche, fiche, calques, lieu : focus et Échap), boutons de 44 px
+                 # et curseur du temps au doigt sur iPhone SE et Pixel 7 debout et couché
 npm run horsligne # appli installée puis réseau coupé et serveur arrêté (ordinateur et Pixel 7),
                  # orbites de 3 jours hors ligne, CelesTrak qui ne répond jamais
 npm test         # tout

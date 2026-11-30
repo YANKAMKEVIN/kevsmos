@@ -26,6 +26,7 @@ const FILES = [
   'src/camera.js',
   'src/catalog.js',
   'src/controls.js',
+  'src/focus.js',
   'src/labels.js',
   'src/loop.js',
   'src/main.js',

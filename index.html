@@ -25,16 +25,16 @@
 <div id="labels"><div id="ring"></div></div>
 <div id="guide"><svg viewBox="0 0 24 24" fill="none" stroke="#8fe6ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span></span></div>
 
-<header id="top">
+<header id="top" inert>
   <div class="brand" aria-label="Kevsmos">Kev<b>smos</b></div>
   <button id="where" class="pill glass" aria-label="Choisir le lieu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8fe6ff" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span id="placeName">…</span></button>
   <button id="bSearch" class="ib glass" aria-label="Chercher un astre"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button>
 </header>
-<nav id="side">
+<nav id="side" inert>
   <button id="bCompass" class="ib glass" aria-label="Mode boussole : pointer le téléphone"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></button>
   <button id="bLayers" class="ib glass" aria-label="Calques"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></button>
 </nav>
-<div id="bottom">
+<div id="bottom" inert>
   <div id="hud"></div>
   <div id="timebar" class="glass">
     <button class="tb" id="tMinus" aria-label="Reculer d'une heure">−1 h</button>
@@ -45,7 +45,7 @@
   </div>
 </div>
 
-<section id="sheet" class="glass" aria-live="polite">
+<section id="sheet" class="glass" aria-live="polite" inert>
   <button id="x" class="ib" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div id="sheetBody"></div>
 </section>
