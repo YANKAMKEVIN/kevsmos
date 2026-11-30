@@ -4,7 +4,7 @@
 // - Les autres sites (orbites CelesTrak, polices) ne passent pas par ici : l'appli garde déjà les orbites
 //   dans localStorage (src/tle.js), et les polices du système prennent le relais hors ligne.
 // Changer VERSION (= package.json) renouvelle le cache.
-const VERSION = '1.4.0';
+const VERSION = '1.4.1';
 const CACHE = 'kevsmos-' + VERSION;
 const TIMEOUT_MS = 3000;
 const FILES = [

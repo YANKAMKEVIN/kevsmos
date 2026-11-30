@@ -63,13 +63,21 @@ npm run partie   # parcours complet à une date fixe : recherche, visée, touche
 npm run capteurs # Pixel 7 au doigt sans boussole et position refusée, position acceptée, boussole simulée ou refusée,
                  # ciel réellement dessiné, rendu à la demande, onglet caché, navigateur sans WebGL
 npm run clavier  # clavier seul (accueil, recherche, fiche, calques, lieu : focus et Échap), boutons de 44 px
-                 # et curseur du temps au doigt sur iPhone SE et Pixel 7 debout et couché
+                 # et curseur du temps au doigt sur iPhone SE et Pixel 7 debout et couché ; sur petit téléphone
+                 # (iPhone SE debout et couché, 320 px) : résultats de recherche jamais tassés, aucune étiquette
+                 # sur le nom de l'appli, message éphémère au-dessus de la fiche ouverte
 npm run horsligne # appli installée puis réseau coupé et serveur arrêté (ordinateur et Pixel 7),
                  # orbites de 3 jours hors ligne, CelesTrak qui ne répond jamais
 npm test         # tout
 ```
 
 La CI GitHub (`.github/workflows/tests.yml`) lance tout sur chaque PR ; captures dans `test-results/`.
+
+## À décider par Kevin
+
+- three.js allégé (ne garder que ce qui sert) : demande une étape de construction et une publication Pages par GitHub Actions.
+- Âge maximal des orbites de satellites gardées hors ligne avant de cacher les stations (aujourd'hui : gardées et datées dans la fiche).
+- Fiche d'un astre au nom long sur petit téléphone (« Station spatiale internationale ») : le titre passe sous l'image ; le garder ainsi ou mettre l'image sous le titre pour toutes les fiches.
 
 ## Données et licences
 
