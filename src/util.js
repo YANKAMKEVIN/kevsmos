@@ -4,7 +4,7 @@ import { Vector3 } from 'three';
 import * as Astronomy from 'astronomy-engine';
 
 /** Version de l'appli, affichée sur l'accueil. */
-export const VERSION = '1.3.0';
+export const VERSION = '1.4.0';
 /** @type {(s:string)=>any} */
 export const $ = s => document.querySelector(s),
   A = Astronomy,

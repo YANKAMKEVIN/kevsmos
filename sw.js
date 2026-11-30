@@ -2,9 +2,9 @@
 // - À l'installation, tous les fichiers de l'appli sont mis en cache (liste FILES, vérifiée par un test unitaire).
 // - Ensuite, réseau d'abord (pour recevoir les mises à jour), cache si le réseau manque ou tarde plus de 3 s.
 // - Les autres sites (orbites CelesTrak, polices) ne passent pas par ici : l'appli garde déjà les orbites
-//   6 h dans localStorage, et les polices du système prennent le relais hors ligne.
+//   dans localStorage (src/tle.js), et les polices du système prennent le relais hors ligne.
 // Changer VERSION (= package.json) renouvelle le cache.
-const VERSION = '1.3.0';
+const VERSION = '1.4.0';
 const CACHE = 'kevsmos-' + VERSION;
 const TIMEOUT_MS = 3000;
 const FILES = [
@@ -40,6 +40,7 @@ const FILES = [
   'src/searchCore.js',
   'src/state.js',
   'src/timebar.js',
+  'src/tle.js',
   'src/util.js',
   'src/shaders/ciel.js',
   'src/shaders/disques.js',
