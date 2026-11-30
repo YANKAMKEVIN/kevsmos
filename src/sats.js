@@ -7,7 +7,6 @@ import { computePass, parseTle } from './astro.js';
 
 /* ---------- Satellites (CelesTrak) ---------- */
 export async function loadSats() {
-  if (typeof satellite === 'undefined') return;
   let txt = null;
   const c = readTle();
   if (c && Date.now() - c.t < 6 * 3600e3) txt = c.d;

@@ -12,8 +12,7 @@ const read = f => readFileSync(new URL(f, root), 'utf8');
 /** Monte le faux navigateur et charge les modules ; options : stockage initial, taille d'écran. */
 export async function bootDom({ storage = {}, width = 1280, height = 800 } = {}) {
   globalThis.window = globalThis;
-  for (const f of ['lib/astronomy.browser.min.js', 'lib/satellite.min.js', 'data/histoires.js'])
-    vm.runInThisContext(read(f), { filename: f });
+  for (const f of ['data/histoires.js']) vm.runInThisContext(read(f), { filename: f });
 
   const win = new Window({ url: 'http://127.0.0.1/index.html', width, height });
   const html = read('index.html');

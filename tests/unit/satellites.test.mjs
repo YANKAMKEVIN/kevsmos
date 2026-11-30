@@ -1,7 +1,7 @@
 // Satellites : lecture des orbites (TLE figés, aucune requête réseau), propagation SGP4, visée, prochain passage visible.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { etat, astro, skyAt, ISS_TLE } from './helpers.mjs';
+import { etat, astro, skyAt, ISS_TLE, Astronomy, satellite } from './helpers.mjs';
 
 const CSS_TLE = `CSS (TIANHE)
 1 48274U 21035A   26330.50000000  .00016717  00000+0  30172-3 0  9993

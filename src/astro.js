@@ -1,6 +1,7 @@
 // @ts-check
 /** Calculs du ciel sans DOM ni WebGL : coordonnées, couleurs d'étoiles, phases, lever et coucher, satellites. Testé sous Node. */
 import { Matrix3, Matrix4 } from 'three';
+import * as satellite from 'satellite.js';
 import { A, D2R, R2D, V3 } from './util.js';
 import { etat } from './state.js';
 
@@ -154,7 +155,7 @@ export function parseTle(txt) {
 }
 export function satLook(s, date) {
   const pv = satellite.propagate(s.rec, date);
-  if (!pv || !pv.position) return null;
+  if (!pv || typeof pv.position !== 'object') return null;
   const gm = satellite.gstime(date);
   const ecf = satellite.eciToEcf(pv.position, gm);
   const la = satellite.ecfToLookAngles(
@@ -169,7 +170,7 @@ export function satLook(s, date) {
   };
 }
 export function sunEci(date) {
-  const v = A.GeoVector('Sun', A.MakeTime(date), true);
+  const v = A.GeoVector(A.Body.Sun, A.MakeTime(date), true);
   const n = Math.hypot(v.x, v.y, v.z);
   return { x: v.x / n, y: v.y / n, z: v.z / n };
 }
@@ -194,7 +195,8 @@ export function computePass(t0 = Date.now()) {
     const l = satLook(iss, d);
     if (!l || l.el < 10 * D2R) continue;
     const t = A.MakeTime(d);
-    const sh = A.Horizon(t, etat.obs, ...(e => [e.ra, e.dec])(A.Equator('Sun', t, etat.obs, true, true)));
+    const se = A.Equator(A.Body.Sun, t, etat.obs, true, true);
+    const sh = A.Horizon(t, etat.obs, se.ra, se.dec);
     if (sh.altitude > -6) continue;
     if (!litBySun(l.p, sunEci(d))) continue;
     etat.satPass = { t: d, dir: 'vers le ' + dirName(l.az * R2D) };

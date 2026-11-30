@@ -190,10 +190,10 @@ export function describe(o) {
       facts = pos + (rs ? fact('Lever', fmtDay(rs.r)) + fact('Coucher', fmtDay(rs.s)) : '');
     } else if (o.id === 'Moon') {
       const ph = A.MoonPhase(T),
-        il = A.Illumination('Moon', T);
+        il = A.Illumination(A.Body.Moon, T);
       let full = null;
       try {
-        full = A.SearchMoonPhase(180, T, 40).date;
+        full = A.SearchMoonPhase(180, T, 40)?.date ?? null;
       } catch (e) {}
       kind = phaseName(ph);
       text = TXT.bodies.Moon;

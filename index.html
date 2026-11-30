@@ -14,8 +14,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;800&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <link rel="preload" href="data/sky.json" as="fetch" crossorigin>
-<script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
+<script type="importmap">{ "imports": { "three": "./lib/three.module.min.js", "astronomy-engine": "./lib/astronomy.module.min.js", "satellite.js": "./lib/satellite.module.min.js" } }</script>
 <link rel="modulepreload" href="lib/three.module.min.js">
+<link rel="modulepreload" href="lib/astronomy.module.min.js">
+<link rel="modulepreload" href="lib/satellite.module.min.js">
 <link rel="modulepreload" href="src/main.js">
 </head>
 <body>
@@ -83,8 +85,6 @@
   <p class="ver" id="ver"></p>
 </section>
 
-<script src="lib/astronomy.browser.min.js"></script>
-<script src="lib/satellite.min.js"></script>
 <script src="data/histoires.js"></script>
 <script>
 // Sans WebGL, le ciel ne peut pas être dessiné : on le dit sur l'accueil au lieu de laisser une page muette.
