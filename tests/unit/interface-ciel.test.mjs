@@ -94,6 +94,8 @@ test('screenOf : le centre de la vue tombe au centre de l’écran, l’arrière
     JSON.stringify(s),
   );
   assert.equal(labels.screenOf(front.clone().negate()).front, false);
+  // aucune allocation par étiquette et par image : le même objet resservi
+  assert.equal(labels.screenOf(front), labels.screenOf(front.clone().negate()));
 });
 
 test('flèche de guidage : pointe vers un astre hors de l’écran, disparaît quand il est en vue', () => {
