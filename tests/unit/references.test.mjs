@@ -2,7 +2,7 @@
 // et chaîne de calcul de l'appli (J2000 -> horizon) comparée à la formule classique des manuels.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { etat, astro, catalog, skyAt, body, star } from './helpers.mjs';
+import { etat, astro, catalog, skyAt, body, star, Astronomy } from './helpers.mjs';
 
 const A = Astronomy,
   D = Math.PI / 180;

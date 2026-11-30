@@ -182,6 +182,9 @@ loadSats();
 /* ---------- Intro ---------- */
 function endIntro() {
   $('#intro').classList.add('gone');
+  // l'accueil sort du parcours au clavier, le reste de l'appli y entre
+  $('#intro').inert = true;
+  for (const id of ['#top', '#side', '#bottom', '#sheet']) $(id).inert = false;
   setTimeout(() => {
     const m = BODIES[1];
     if (m.alt > 5) {

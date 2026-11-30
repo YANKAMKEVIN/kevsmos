@@ -16,6 +16,7 @@ export const etat = {
   /** @type {any} */ lines: undefined,
   /** @type {any} */ selLines: null,
   /** @type {any[]} */ sats: [],
+  /** date de téléchargement des orbites (ms) */ tleT: 0,
   /** prochain passage visible de l'ISS @type {{t:Date,dir:string}|null} */ satPass: null,
   offset: 0,
   playing: false,

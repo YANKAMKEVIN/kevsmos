@@ -37,10 +37,11 @@ test('empreinte : détecte un mouvement, ignore le bruit, change une seule fois'
 
 test('poids des fichiers chargés au démarrage : pas de dérive (bibliothèques, catalogue, code)', () => {
   const kb = f => statSync(new URL('../../' + f, import.meta.url)).size / 1024;
-  const libs = ['lib/three.module.min.js', 'lib/astronomy.browser.min.js', 'lib/satellite.min.js'].reduce(
-    (a, f) => a + kb(f),
-    0,
-  );
+  const libs = [
+    'lib/three.module.min.js',
+    'lib/astronomy.module.min.js',
+    'lib/satellite.module.min.js',
+  ].reduce((a, f) => a + kb(f), 0);
   assert.ok(libs < 820, `bibliothèques : ${libs.toFixed(0)} Ko`);
   assert.ok(kb('data/sky.json') < 240, 'catalogue');
   assert.ok(kb('data/histoires.js') < 24, 'histoires');

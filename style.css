@@ -227,8 +227,8 @@ input:focus-visible {
 }
 #timebar {
   width: min(560px, 100%);
-  border-radius: 22px;
-  padding: 6px 8px;
+  border-radius: 26px;
+  padding: 4px 6px;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -253,9 +253,9 @@ input:focus-visible {
   height: 44px;
 }
 .tb {
-  height: 36px;
-  min-width: 36px;
-  border-radius: 18px;
+  height: 44px;
+  min-width: 44px;
+  border-radius: 22px;
   padding: 0 10px;
   font-size: 13px;
   font-weight: 700;
@@ -292,13 +292,19 @@ input:focus-visible {
   border-radius: 24px;
   padding: 18px 18px 16px;
   transform: translateY(120%);
-  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* fermée : hors du parcours au clavier, une fois glissée hors de l'écran */
+  visibility: hidden;
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0s 0.35s;
   max-height: 62vh;
   overflow: auto;
   z-index: 5;
 }
 #sheet.open {
   transform: none;
+  visibility: visible;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 #sheet .art {
   float: right;
@@ -516,6 +522,18 @@ input:focus-visible {
 #intro.gone {
   opacity: 0;
   pointer-events: none;
+}
+/* téléphone debout : le curseur du temps passe sur sa propre ligne, pleine largeur (il était écrasé à 2 px sur iPhone SE) */
+@media (max-width: 460px) {
+  #timebar {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    row-gap: 0;
+  }
+  #slider {
+    order: 5;
+    flex: 1 1 100%;
+  }
 }
 #intro h1 {
   font-family: Syne, sans-serif;

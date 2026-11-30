@@ -1,7 +1,7 @@
-// Structure du code : fichiers courts, lignes lisibles, three.js importé comme module (plus de variable globale).
+// Structure du code : fichiers courts, lignes lisibles, bibliothèques importées comme modules (plus de variable globale).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 
 const root = new URL('../../', import.meta.url);
 const read = f => readFileSync(new URL(f, root), 'utf8');
@@ -56,14 +56,42 @@ test('three.js : module importé (carte d’imports), plus de variable globale T
   assert.doesNotMatch(read('src/globals.d.ts'), /declare const THREE/);
 });
 
-test('three.js : la copie servie (lib/) est identique au paquet npm installé, même version', () => {
+test('bibliothèques : chaque copie servie (lib/) correspond au paquet npm installé, à la version épinglée', async () => {
+  const { VENDOR, vendored } = await import('../../tools/vendor.mjs');
   const pkg = JSON.parse(read('package.json'));
-  const three = JSON.parse(read('node_modules/three/package.json'));
-  assert.equal(three.version, pkg.dependencies.three, 'version installée = version épinglée');
-  assert.ok(
-    readFileSync(new URL('lib/three.module.min.js', root)).equals(
-      readFileSync(new URL('node_modules/three/build/three.module.min.js', root)),
-    ),
-    'lancer npm run vendor après une mise à jour de three',
+  assert.deepEqual(
+    VENDOR.map(v => v.pkg).sort(),
+    Object.keys(pkg.dependencies).sort(),
+    'toute dépendance est copiée dans lib/',
   );
+  for (const v of VENDOR) {
+    const meta = JSON.parse(read(`node_modules/${v.pkg}/package.json`));
+    assert.equal(meta.version, pkg.dependencies[v.pkg], `${v.pkg} : version installée = version épinglée`);
+    assert.ok(
+      readFileSync(new URL(v.to, root)).equals(vendored(v)),
+      `${v.to} : lancer npm run vendor après une mise à jour de ${v.pkg}`,
+    );
+  }
+});
+
+test('Astronomy Engine et satellite.js : modules importés, plus de balise <script> ni de variable globale', () => {
+  const html = read('index.html');
+  const map = JSON.parse(html.match(/<script type="importmap">([^<]+)<\/script>/)[1]);
+  assert.equal(map.imports['astronomy-engine'], './lib/astronomy.module.min.js');
+  assert.equal(map.imports['satellite.js'], './lib/satellite.module.min.js');
+  for (const f of Object.values(map.imports)) {
+    assert.ok(existsSync(new URL(f, root)), f);
+    assert.match(
+      html,
+      new RegExp(`<link rel="modulepreload" href="${f.slice(2).replace(/\./g, '\\.')}">`),
+      `${f} préchargé`,
+    );
+  }
+  assert.doesNotMatch(html, /<script src="lib\//, 'plus aucune bibliothèque en script classique');
+  assert.doesNotMatch(read('src/globals.d.ts'), /declare const (Astronomy|satellite)/);
+  for (const f of SRC) {
+    const code = read(f).replace(/\/\/.*|\/\*[\s\S]*?\*\//g, '');
+    if (/\bAstronomy\b/.test(code)) assert.match(code, /import \* as Astronomy from 'astronomy-engine';/, f);
+    if (/\bsatellite\./.test(code)) assert.match(code, /import \* as satellite from 'satellite.js';/, f);
+  }
 });

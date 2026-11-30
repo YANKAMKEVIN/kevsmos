@@ -1,11 +1,15 @@
-// Outils communs : on charge les mêmes bibliothèques que la page (Astronomy Engine, satellite.js, textes),
+// Outils communs : on charge les mêmes bibliothèques que la page (Astronomy Engine, satellite.js via la carte d'imports, textes),
 // puis les vrais modules de calcul (src/astro.js, src/catalog.js), sans navigateur ni WebGL.
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import * as Astronomy from 'astronomy-engine';
+import * as satellite from 'satellite.js';
+
+export { Astronomy, satellite };
 
 const root = new URL('../../', import.meta.url);
 globalThis.window = globalThis;
-for (const f of ['lib/astronomy.browser.min.js', 'lib/satellite.min.js', 'data/histoires.js'])
+for (const f of ['data/histoires.js'])
   vm.runInThisContext(readFileSync(new URL(f, root), 'utf8'), { filename: f });
 
 export const { etat } = await import('../../src/state.js');

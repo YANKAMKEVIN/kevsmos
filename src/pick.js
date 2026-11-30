@@ -8,6 +8,7 @@ import { camera } from './camera.js';
 import { showConsLines } from './scene.js';
 import { BODIES, Minv, altAz, computePass, fmtDay, riseSet, wv } from './astro.js';
 import { consName, describe, objWorld } from './catalog.js';
+import { rememberOpener, restoreFocus } from './focus.js';
 
 export function setPlace(p, keep = true) {
   etat.place = p;
@@ -59,6 +60,7 @@ export function pick(x, y) {
   if (best) select(best);
 }
 export function select(o) {
+  rememberOpener();
   etat.sel = o;
   const { title, kind, text, facts } = describe(o);
   const pic = art(artFor(o) || '');
@@ -103,8 +105,16 @@ export function aimAt(o, keep) {
     f1,
   };
 }
-$('#x').onclick = () => {
-  $('#sheet').classList.remove('open');
+/** Ferme la fiche ; si le focus y était, il revient sur la recherche (ou le bouton qui l'avait ouverte). */
+export function closeSheet() {
+  const sheet = $('#sheet'),
+    had = sheet.contains(document.activeElement);
+  sheet.classList.remove('open');
   etat.sel = null;
   showConsLines(null);
-};
+  if (had) {
+    restoreFocus();
+    if (sheet.contains(document.activeElement)) $('#bSearch').focus();
+  }
+}
+$('#x').onclick = closeSheet;

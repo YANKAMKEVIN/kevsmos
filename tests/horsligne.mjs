@@ -4,9 +4,11 @@
 //    le ciel est dessiné, la recherche marche, une fiche s'ouvre avec son visuel peint.
 // 2. Serveur arrêté pour de bon : l'appli démarre encore, depuis le cache.
 // 3. Pixel 7 : même chose au doigt, après une première visite en ligne.
+// Satellites : hors ligne avec des orbites de 3 jours, puis CelesTrak qui ne répond jamais : l'ISS reste là,
+// et sa fiche dit que sa position est approchée.
 // Lancer : npm run horsligne
 import { chromium, devices } from 'playwright';
-import { startServer, checker, openPage, sleep, capture } from './e2e-outils.mjs';
+import { startServer, checker, openPage, sleep, capture, WHEN, ISS_TLE } from './e2e-outils.mjs';
 
 const { url, stop } = await startServer();
 const { check, fails } = checker();
@@ -52,6 +54,28 @@ async function skyWorks(page, label) {
   );
 }
 
+/** Orbites gardées il y a `hours` heures (format de src/save.js). */
+const oldTle = hours => JSON.stringify({ t: WHEN.getTime() - hours * 3600e3, d: ISS_TLE });
+
+/** L'ISS est trouvée par la recherche et sa fiche donne l'âge des orbites. */
+async function issWorks(page, label, age) {
+  await page.waitForFunction(() => __ks.etat.sats.some(s => s.key === 'iss'), null, { timeout: 15000 });
+  const intro = page.locator('#goTouch');
+  if (await intro.isVisible()) await intro.click();
+  await page.locator('#bSearch').click();
+  await page.locator('#q').fill('iss');
+  await page.locator('#results .it').first().click();
+  await page.waitForFunction(() =>
+    /Station spatiale/.test(document.querySelector('#sheetBody h2')?.textContent || ''),
+  );
+  const txt = await page.locator('#sheetBody').textContent();
+  check(
+    new RegExp(`Orbite.*datée de ${age}`).test(txt || ''),
+    `${label} : l'ISS est là, orbite datée de ${age}`,
+  );
+  await page.keyboard.press('Escape');
+}
+
 const browser = await chromium.launch({
   args: ['--autoplay-policy=no-user-gesture-required', '--enable-unsafe-swiftshader'],
 });
@@ -87,10 +111,22 @@ try {
   check(cached.n >= 40, `fichiers de l'appli en cache (${cached.n} dans ${cached.name})`);
 
   await ctx.setOffline(true);
+  await page.unroute(/celestrak\.org/); // plus d'orbites servies : CelesTrak est injoignable comme le reste
   await page.reload();
   await skyWorks(page, 'hors ligne');
   check(realErrors(page).length === 0, `hors ligne : aucune erreur (${realErrors(page).join(' | ')})`);
   await capture(page, 'horsligne-ordinateur');
+
+  // orbites de 3 jours, sans réseau : on les garde plutôt qu'un ciel sans stations
+  await page.evaluate(v => localStorage.setItem('kevsmos.tle', v), oldTle(72));
+  await page.reload();
+  await page.waitForFunction(() => window.__ks && __ks.etat.ready, null, { timeout: 30000 });
+  await issWorks(page, 'hors ligne, orbites de 3 jours', '3 jours');
+  check(
+    (await page.evaluate(() => JSON.parse(localStorage.getItem('kevsmos.tle') || '{}').t)) ===
+      WHEN.getTime() - 72 * 3600e3,
+    'hors ligne : le vieux cache n’est pas réécrit comme s’il était neuf',
+  );
 
   // ---------- 2. Serveur arrêté ----------
   console.log('▶ Serveur arrêté');
@@ -102,6 +138,26 @@ try {
   await skyWorks(p2, 'serveur arrêté');
   check(realErrors(p2).length === 0, `serveur arrêté : aucune erreur (${realErrors(p2).join(' | ')})`);
   await ctx.close();
+
+  // ---------- 2 bis. En ligne, mais CelesTrak ne répond jamais ----------
+  console.log('▶ CelesTrak muet');
+  const srv0 = await startServer();
+  const mctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const muet = await openPage(mctx, srv0.url, {
+    init: v => localStorage.setItem('kevsmos.tle', v),
+    initArg: oldTle(30),
+  });
+  await muet.unroute(/celestrak\.org/);
+  await muet.route(/celestrak\.org/, () => {}); // jamais de réponse
+  await muet.reload();
+  await muet.waitForFunction(() => window.__ks && __ks.etat.ready, null, { timeout: 30000 });
+  const t0 = Date.now();
+  await issWorks(muet, 'CelesTrak muet', '30 h');
+  const waited = (Date.now() - t0) / 1000;
+  check(waited < 14, `CelesTrak muet : requête abandonnée après le délai (${waited.toFixed(1)} s)`);
+  check(realErrors(muet).length === 0, `CelesTrak muet : aucune erreur (${realErrors(muet).join(' | ')})`);
+  await mctx.close();
+  srv0.stop();
 
   // ---------- 3. Pixel 7 : première visite en ligne, puis hors ligne ----------
   console.log('▶ Pixel 7 : première visite puis hors ligne');

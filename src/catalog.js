@@ -3,6 +3,7 @@
 import { A, TXT, esc } from './util.js';
 import { altAz, colorName, dirName, eqVec, fmtDay, nf, phaseName, riseSet, simDate, wv } from './astro.js';
 import { etat } from './state.js';
+import { tleAge } from './tle.js';
 
 /* ---------- Données ---------- */
 const FR_STAR = {
@@ -190,10 +191,10 @@ export function describe(o) {
       facts = pos + (rs ? fact('Lever', fmtDay(rs.r)) + fact('Coucher', fmtDay(rs.s)) : '');
     } else if (o.id === 'Moon') {
       const ph = A.MoonPhase(T),
-        il = A.Illumination('Moon', T);
+        il = A.Illumination(A.Body.Moon, T);
       let full = null;
       try {
-        full = A.SearchMoonPhase(180, T, 40).date;
+        full = A.SearchMoonPhase(180, T, 40)?.date ?? null;
       } catch (e) {}
       kind = phaseName(ph);
       text = TXT.bodies.Moon;
@@ -265,6 +266,8 @@ export function describe(o) {
       fact('Altitude', nf(o.h || 0) + ' km') +
       fact('Vitesse', '≈ 27 600 km/h') +
       (o.lit ? fact('État', 'éclairé par le Soleil') : fact('État', 'dans l’ombre de la Terre'));
+    const age = tleAge(etat.tleT);
+    if (age) facts += fact('Orbite', 'datée de ' + age + ', position approchée');
     if (o.key === 'iss' && etat.satPass)
       facts += fact('Prochain passage visible', fmtDay(etat.satPass.t) + ', ' + etat.satPass.dir);
   }

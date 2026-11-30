@@ -29,7 +29,7 @@ jobs:
       - run: npm run unit
 
   navigateur:
-    name: Fumée, parcours complet, capteurs, mobile et hors ligne (Chromium, WebGL logiciel)
+    name: Fumée, parcours complet, capteurs, clavier, mobile et hors ligne (Chromium, WebGL logiciel)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -42,6 +42,7 @@ jobs:
       - run: npm run smoke
       - run: npm run partie
       - run: npm run capteurs
+      - run: npm run clavier
       - run: npm run horsligne
       - name: Captures
         if: always()

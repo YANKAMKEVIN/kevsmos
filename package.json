@@ -1,29 +1,33 @@
 {
   "name": "kevsmos",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": true,
   "type": "module",
   "scripts": {
     "start": "node tools/serve.mjs",
-    "test": "npm run types && npm run format:check && npm run unit && npm run smoke && npm run partie && npm run capteurs && npm run horsligne",
+    "test": "npm run types && npm run format:check && npm run unit && npm run smoke && npm run partie && npm run capteurs && npm run clavier && npm run horsligne",
     "types": "tsc -p .",
     "format": "prettier --write \"src/**/*.js\" \"tests/**/*.mjs\" \"tools/*.mjs\" sw.js style.css",
     "format:check": "prettier --check \"src/**/*.js\" \"tests/**/*.mjs\" \"tools/*.mjs\" sw.js style.css",
     "vendor": "node tools/vendor.mjs",
-    "unit": "node --test \"tests/unit/*.test.mjs\"",
+    "unit": "node --import ./tests/unit/carte-imports.mjs --test \"tests/unit/*.test.mjs\"",
     "smoke": "node tests/smoke.mjs",
     "partie": "node tests/partie.mjs",
     "capteurs": "node tests/capteurs.mjs",
+    "clavier": "node tests/clavier.mjs",
     "horsligne": "node tests/horsligne.mjs"
   },
   "devDependencies": {
     "@types/three": "0.159.0",
+    "esbuild": "0.24.2",
     "happy-dom": "15.11.7",
     "playwright": "1.63.0",
     "prettier": "3.3.3",
     "typescript": "5.8.3"
   },
   "dependencies": {
+    "astronomy-engine": "2.1.19",
+    "satellite.js": "5.0.0",
     "three": "0.159.0"
   }
 }

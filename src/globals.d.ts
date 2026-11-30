@@ -1,4 +1,2 @@
-// Bibliothèques chargées par des balises <script> classiques (lib/astronomy.browser.min.js, lib/satellite.min.js).
-// three.js est un module importé ('three', carte d'imports dans index.html).
-declare const Astronomy: any;
-declare const satellite: any;
+// Textes des fiches (data/histoires.js, script classique chargé par index.html).
+// three.js, Astronomy Engine et satellite.js sont des modules importés (carte d'imports dans index.html).

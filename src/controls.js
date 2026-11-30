@@ -4,8 +4,9 @@ import { Euler, Quaternion } from 'three';
 import { $, D2R, R2D, V3, toast } from './util.js';
 import { camera } from './camera.js';
 import { etat } from './state.js';
-import { pick } from './pick.js';
-import { closeAll } from './panels.js';
+import { closeSheet, pick } from './pick.js';
+import { closeAll, openPanel } from './panels.js';
+import { trapTab } from './focus.js';
 
 /** Le canvas du ciel. */
 const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById('c'));
@@ -124,8 +125,14 @@ canvas.addEventListener(
   { passive: false },
 );
 addEventListener('keydown', e => {
+  const panel = openPanel();
   if (e.key === 'Escape') {
-    closeAll();
+    if (panel) closeAll();
+    else if ($('#sheet').classList.contains('open')) closeSheet();
+    return;
+  }
+  if (e.key === 'Tab') {
+    if (panel) trapTab(e, panel);
     return;
   }
   if (/** @type {any} */ (e.target).tagName === 'INPUT') return;
