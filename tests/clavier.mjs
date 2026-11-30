@@ -5,6 +5,10 @@
 //    le message éphémère s'efface quand un panneau s'ouvre (il cachait le champ de recherche).
 // 2. Téléphones (iPhone SE, Pixel 7 debout et couché) : boutons d'au moins 44 px, rien hors de l'écran,
 //    curseur du temps assez large pour le doigt (il était écrasé à 2 px sur iPhone SE) et utilisable au toucher.
+// 3. Petits téléphones (iPhone SE debout et couché, 320 px) : résultats de recherche jamais tassés ni coupés
+//    (« Station spatiale internationale » chevauchait la ligne suivante), aucune étiquette du ciel sur le nom de l'appli,
+//    le message éphémère ne cache pas la fiche ouverte, ne s'étire pas sur six lignes et n'est pas remplacé
+//    par l'invitation à toucher la Lune.
 // Lancer : npm run clavier
 import { chromium, devices } from 'playwright';
 import { startServer, checker, openPage, sleep, capture } from './e2e-outils.mjs';
@@ -197,6 +201,72 @@ try {
     const off = await t.evaluate(() => __ks.etat.offset / 3600e3);
     check(off > 6, `${name} : toucher le curseur avance le temps (${off.toFixed(1)} h)`);
     await capture(t, `clavier-${name.replace(/ /g, '-').toLowerCase()}`);
+    check(t.errors.length === 0, `${name} : aucune erreur (${t.errors.join(' | ')})`);
+    await c.close();
+  }
+
+  // ---------- 3. Lisibilité sur petit téléphone ----------
+  // Fiche de Jupiter (sous l'horizon) depuis Douala : le ciel remonte vers le haut de l'écran.
+  for (const [name, dev] of [
+    ['iPhone SE', devices['iPhone SE']],
+    ['iPhone SE couché', devices['iPhone SE landscape']],
+    [
+      '320 px',
+      { viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 },
+    ],
+  ]) {
+    console.log(`▶ ${name} : fiche et message lisibles`);
+    const c = await browser.newContext({ ...dev, timezoneId: 'Africa/Douala' });
+    const t = await openPage(c, url);
+    await t.tap('#goTouch');
+    await t.tap('#bSearch');
+    for (const q of ['ISS', 'Poisson', 'a']) {
+      await t.fill('#q', q);
+      const tasse = await t.evaluate(() =>
+        [...document.querySelectorAll('#results .it')]
+          .filter(b => b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1)
+          .map(b => b.textContent),
+      );
+      check(
+        tasse.length === 0,
+        `${name} : recherche « ${q} », aucune ligne tassée ni coupée à droite (${tasse.join(' | ')})`,
+      );
+    }
+    await t.fill('#q', 'Jupiter');
+    await t.keyboard.press('Enter');
+    // recherche faite dans la seconde : l'invitation « La Lune est levée » remplaçait le message de Jupiter
+    await sleep(1300);
+    const msg = await t.locator('#toast').textContent();
+    check(/^Jupiter : sous l’horizon/.test(msg), `${name} : le message parle de Jupiter (${msg})`);
+    const r = await t.evaluate(() => {
+      const box = e => e.getBoundingClientRect();
+      const b = box(document.querySelector('#top .brand'));
+      const hit = [...document.querySelectorAll('#labels .lb')]
+        .filter(e => e.style.display !== 'none')
+        .filter(e => {
+          const q = box(e);
+          return q.left < b.right && q.right > b.left && q.top < b.bottom && q.bottom > b.top;
+        })
+        .map(e => e.textContent);
+      const toast = box(document.getElementById('toast'));
+      const sheet = box(document.getElementById('sheet'));
+      return {
+        hit,
+        toastBottom: Math.round(toast.bottom),
+        sheetTop: Math.round(sheet.top),
+        h: Math.round(toast.height),
+      };
+    });
+    check(
+      r.hit.length === 0,
+      `${name} : aucune étiquette du ciel sur le nom « Kevsmos » (${r.hit.join(', ')})`,
+    );
+    check(
+      r.toastBottom <= r.sheetTop,
+      `${name} : le message ne cache pas la fiche (bas du message ${r.toastBottom}, haut de la fiche ${r.sheetTop})`,
+    );
+    check(r.h <= 90, `${name} : message sur trois lignes au plus (${r.h} px de haut)`);
+    await capture(t, `lisible-${name.replace(/ /g, '-').toLowerCase()}`);
     check(t.errors.length === 0, `${name} : aucune erreur (${t.errors.join(' | ')})`);
     await c.close();
   }

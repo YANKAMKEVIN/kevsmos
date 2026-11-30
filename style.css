@@ -421,6 +421,10 @@ input:focus-visible {
   gap: 2px;
   margin: 0 -4px;
 }
+/* une liste plus haute que le panneau défile : ses lignes ne sont jamais tassées les unes sur les autres */
+.list > * {
+  flex-shrink: 0;
+}
 .it {
   display: flex;
   justify-content: space-between;
@@ -439,6 +443,17 @@ input:focus-visible {
   color: var(--mute);
   font-size: 12.5px;
   white-space: nowrap;
+}
+/* nom long (« Station spatiale internationale ») : il passe à la ligne au lieu de pousser la visibilité hors du panneau */
+.it > span {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.it > span small {
+  white-space: normal;
+}
+.it > small {
+  flex: none;
 }
 .it .up {
   color: var(--ice);
@@ -496,6 +511,8 @@ input:focus-visible {
   border-radius: 18px;
   padding: 10px 16px;
   font-size: 14px;
+  /* sans largeur propre, left: 50% le tassait sur la moitié de l'écran (6 lignes sur iPhone SE) */
+  width: max-content;
   max-width: min(92vw, 460px);
   text-align: center;
   pointer-events: none;

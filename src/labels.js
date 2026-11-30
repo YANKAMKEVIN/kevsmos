@@ -17,7 +17,7 @@ function addLabel(text, cls, getWorld, obj) {
   el.textContent = text;
   labelsEl.appendChild(el);
   // cls : type d'étiquette (« card », « star »…) ; les classes en plus (« n » pour le nord) ne servent qu'au style
-  const L = { el, cls: cls.split(' ')[0], getWorld, obj, on: true };
+  const L = { el, cls: cls.split(' ')[0], getWorld, obj, on: true, len: text.length };
   LBL.push(L);
   return L;
 }
@@ -57,10 +57,38 @@ export const guide = $('#guide'),
   ring = $('#ring'),
   hud = $('#hud');
 const _p = new V3();
+const _s = { x: 0, y: 0, front: false };
+/** Position à l'écran d'une direction du ciel. Objet réutilisé (une centaine d'étiquettes par image) :
+ * valable jusqu'à l'appel suivant, le copier pour le garder. */
 export function screenOf(w) {
-  const front = camDir().dot(w) > 0;
+  _s.front = camDir().dot(w) > 0;
   _p.copy(w).project(camera);
-  return { x: ((_p.x + 1) / 2) * innerWidth, y: ((1 - _p.y) / 2) * innerHeight, front };
+  _s.x = ((_p.x + 1) / 2) * innerWidth;
+  _s.y = ((1 - _p.y) / 2) * innerHeight;
+  return _s;
+}
+/* Rectangle du nom de l'appli en haut à gauche, relevé au redimensionnement (pas de mesure par image). */
+const brand = { l: 0, t: 0, r: 0, b: 0, ok: false };
+function measureBrand() {
+  const e = document.querySelector('#top .brand');
+  const r = e && e.getBoundingClientRect();
+  brand.ok = !!r && r.width > 0;
+  if (r) Object.assign(brand, { l: r.left, t: r.top, r: r.right, b: r.bottom });
+}
+addEventListener('resize', () => (brand.ok = false));
+document.fonts?.ready.then(() => (brand.ok = false));
+/** Largeur estimée d'une étiquette (sans lire la mise en page) : points cardinaux en gras plus larges. */
+const labelW = L => L.len * (L.cls === 'card' ? 12 : 8);
+/** @param {number} x @param {number} y @param {{len:number, cls:string}} L */
+function onBrand(x, y, L) {
+  if (!brand.ok) measureBrand();
+  return (
+    brand.ok &&
+    x < brand.r &&
+    x + labelW(L) > brand.l &&
+    y < brand.b &&
+    y + (L.cls === 'card' ? 22 : 21) > brand.t
+  );
 }
 export function drawLabels() {
   const cd = camDir();
@@ -90,9 +118,11 @@ export function drawLabels() {
               : 12
             : 8;
         const card = L.cls === 'card';
-        const x = (s.x + (card ? -6 : off)).toFixed(1),
-          y = (s.y + (card ? -26 : -8)).toFixed(1);
-        L.el.style.transform = `translate(${x}px,${y}px)`;
+        const lx = s.x + (card ? -6 : off),
+          ly = s.y + (card ? -26 : -8);
+        // le nom « Kevsmos » n'a pas de fond : une étiquette posée dessus rendait les deux illisibles
+        if (onBrand(lx, ly, L)) ok = false;
+        else L.el.style.transform = `translate(${lx.toFixed(1)}px,${ly.toFixed(1)}px)`;
       }
     }
     if (ok !== L.on) {
