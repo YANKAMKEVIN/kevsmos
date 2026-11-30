@@ -31,10 +31,9 @@ function showPanel(id, focusSel) {
   $('#toast').classList.remove('show');
   const p = $(id);
   p.classList.add('open');
-  setTimeout(() => {
-    const t = focusSel ? p.querySelector(focusSel) : focusables(p).find(e => !e.classList.contains('close'));
-    (t || p.querySelector('.close'))?.focus();
-  }, 50);
+  // tout de suite (le panneau est déjà affiché) : pas de course entre le minuteur et la touche suivante
+  const t = focusSel ? p.querySelector(focusSel) : focusables(p).find(e => !e.classList.contains('close'));
+  (t || p.querySelector('.close'))?.focus();
 }
 document.querySelectorAll('.panel .close').forEach(b => {
   /** @type {HTMLElement} */ (b).onclick = closeAll;

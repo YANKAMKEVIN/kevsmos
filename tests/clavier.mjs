@@ -20,6 +20,22 @@ const focused = page =>
     const p = a.closest('.panel, #sheet, #intro');
     return (p ? p.id + ' ' : '') + (a.id || a.className || a.tagName);
   });
+/** Attend que le focus soit sur `want` (machine lente en CI) et renvoie où il est. */
+async function focusOn(page, want) {
+  await page
+    .waitForFunction(
+      w => {
+        const a = document.activeElement;
+        if (!a || a === document.body) return w === 'body';
+        const p = a.closest('.panel, #sheet, #intro');
+        return ((p ? p.id + ' ' : '') + (a.id || a.className || a.tagName)).startsWith(w);
+      },
+      want,
+      { timeout: 3000 },
+    )
+    .catch(() => {});
+  return focused(page);
+}
 /** Appuie n fois sur Tab et renvoie les éléments traversés. */
 async function tabs(page, n, shift = false) {
   const seen = [];
@@ -74,7 +90,7 @@ try {
     !(await page.locator('#toast').evaluate(e => e.classList.contains('show'))),
     'le message éphémère s’efface (il cachait le champ de recherche)',
   );
-  check((await focused(page)) === 'pSearch q', 'le focus est dans le champ de recherche');
+  check((await focusOn(page, 'pSearch q')) === 'pSearch q', 'le focus est dans le champ de recherche');
   await page.keyboard.type('jupiter');
   await page.keyboard.press('Enter');
   await sleep(200);
@@ -83,12 +99,15 @@ try {
     (await isOpen(page, '#sheet')) && /Jupiter/.test(title || ''),
     `Entrée dans le champ : la fiche du premier résultat s’ouvre (${title})`,
   );
-  check((await focused(page)) === 'sheet x', 'le focus passe dans la fiche (bouton Fermer)');
+  check((await focusOn(page, 'sheet x')) === 'sheet x', 'le focus passe dans la fiche (bouton Fermer)');
   check((await tabs(page, 1))[0] === 'sheet aimB', 'Tab mène au bouton Viser de la fiche');
   await page.keyboard.press('Escape');
   await sleep(450);
   check(!(await isOpen(page, '#sheet')), 'Échap ferme la fiche');
-  check((await focused(page)) === 'bSearch', `le focus revient sur la loupe (${await focused(page)})`);
+  check(
+    (await focusOn(page, 'bSearch')) === 'bSearch',
+    `le focus revient sur la loupe (${await focused(page)})`,
+  );
   check(
     !(await tabs(page, 12)).some(f => f.includes('sheet')),
     'fiche refermée : de nouveau hors du parcours au clavier',
@@ -99,7 +118,7 @@ try {
   await page.keyboard.press('Enter');
   await sleep(150);
   check(
-    (await focused(page)).startsWith('pLayers'),
+    (await focusOn(page, 'pLayers')).startsWith('pLayers'),
     `calques : le focus entre dans le panneau (${await focused(page)})`,
   );
   const before = await page.locator('#toggles .tg').first().getAttribute('aria-pressed');
@@ -121,7 +140,7 @@ try {
   await sleep(100);
   check(!(await isOpen(page, '#pLayers')), 'Échap ferme les calques');
   check(
-    (await focused(page)) === 'bLayers',
+    (await focusOn(page, 'bLayers')) === 'bLayers',
     `le focus revient sur le bouton Calques (${await focused(page)})`,
   );
 
@@ -130,7 +149,7 @@ try {
   await page.keyboard.press('Enter');
   await sleep(150);
   check(
-    (await focused(page)) === 'pPlace geo',
+    (await focusOn(page, 'pPlace geo')) === 'pPlace geo',
     `lieu : le focus est sur « Utiliser ma position » (${await focused(page)})`,
   );
   await page.keyboard.press('Tab');
@@ -140,7 +159,10 @@ try {
   await sleep(200);
   check(!(await isOpen(page, '#pPlace')), 'Entrée sur une ville : le panneau se ferme');
   check(/Dakar/.test(await page.locator('#placeName').textContent()), 'le ciel est vu depuis Dakar');
-  check((await focused(page)) === 'where', `le focus revient sur le bouton du lieu (${await focused(page)})`);
+  check(
+    (await focusOn(page, 'where')) === 'where',
+    `le focus revient sur le bouton du lieu (${await focused(page)})`,
+  );
   check(page.errors.length === 0, `clavier : aucune erreur (${page.errors.join(' | ')})`);
   await ctx.close();
 
